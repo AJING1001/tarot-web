@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>塔罗抽卡 · 网页小游戏</title>
+    <link rel="stylesheet" href="./app.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="header">
+        <div>
+          <div class="title">塔罗抽卡</div>
+          <div class="subtitle">输入问题（可选）→ 选择牌阵 → 抽牌并解读 → 复制/分享</div>
+        </div>
+        <div class="header-actions">
+          <button id="btn-copy" class="btn btn-ghost" type="button">复制解读</button>
+          <button id="btn-share" class="btn btn-primary" type="button">复制分享链接</button>
+        </div>
+      </header>
+
+      <section class="panel controls">
+        <div class="row">
+          <label class="field">
+            <span class="label">你的问题（可选）</span>
+            <input id="input-question" class="input" placeholder="比如：我这段关系接下来会怎样？" maxlength="80" />
+          </label>
+        </div>
+
+        <div class="row grid-3">
+          <label class="field">
+            <span class="label">解读方向</span>
+            <select id="select-mode" class="select">
+              <option value="general">综合</option>
+              <option value="love">感情</option>
+              <option value="career">事业</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span class="label">逆位概率：<span id="rev-rate-text">50%</span></span>
+            <input id="input-rev-rate" type="range" min="0" max="100" value="50" />
+          </label>
+
+          <div class="field">
+            <span class="label">牌阵</span>
+            <div class="segmented">
+              <button id="btn-spread-one" class="seg active" type="button">单张</button>
+              <button id="btn-spread-three" class="seg" type="button">三张（过去/现在/未来）</button>
+              <button id="btn-spread-yesno" class="seg" type="button">是/否</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="row actions">
+          <button id="btn-draw" class="btn btn-primary" type="button">开始抽牌</button>
+          <button id="btn-redraw" class="btn btn-ghost" type="button" disabled>再抽一次</button>
+          <button id="btn-reset" class="btn btn-ghost" type="button">清空</button>
+          <div class="toast" id="toast" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <section class="layout">
+        <section class="panel">
+          <div class="panel-title">抽到的牌</div>
+          <div id="cards" class="cards"></div>
+          <div class="hint" id="cards-hint">点击“开始抽牌”。你也可以复制分享链接发给朋友。</div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-title">解牌</div>
+          <div id="reading" class="reading">
+            <div class="reading-title">等待抽牌…</div>
+            <div class="reading-meta" id="reading-meta"></div>
+            <div class="reading-text" id="reading-text">
+              提示：同一张牌的“正位/逆位”会影响含义；三张牌阵更适合看时间线与趋势。
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <footer class="footer">
+        <div class="footer-left">
+          <span class="badge">本地运行</span>
+          <span class="muted">不上传任何数据；分享链接仅包含你当前抽到的牌与选项。</span>
+        </div>
+        <div class="footer-right muted">
+          牌库：大阿尔卡那（22 张）· 后续可扩展到 78 张
+        </div>
+      </footer>
+    </main>
+
+    <script src="./tarot-data.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
