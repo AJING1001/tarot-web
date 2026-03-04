@@ -6,6 +6,7 @@
   const elMode = $("select-mode");
   const elRevRate = $("input-rev-rate");
   const elRevRateText = $("rev-rate-text");
+  const elRandomRev = $("toggle-random-rev");
 
   const btnSpreadOne = $("btn-spread-one");
   const btnSpreadThree = $("btn-spread-three");
@@ -33,6 +34,7 @@
     spread: "one",
     mode: "general",
     revRate: 50,
+    randomRev: true,
     question: "",
     drawn: null, // [{ id, reversed }]
   };
@@ -80,6 +82,13 @@
   function rollReversed(revRate) {
     const r = cryptoRandomInt(100);
     return r < revRate;
+  }
+
+  function randomizeRevRateIfNeeded() {
+    if (!state.randomRev) return;
+    state.revRate = cryptoRandomInt(101); // 0..100
+    elRevRate.value = String(state.revRate);
+    elRevRateText.textContent = `${state.revRate}%`;
   }
 
   function getCardById(id) {
@@ -254,6 +263,7 @@
     params.set("spread", state.spread);
     params.set("mode", state.mode);
     params.set("rev", String(state.revRate));
+    params.set("rr", state.randomRev ? "1" : "0");
     if (includeQuestion && (state.question || "").trim()) params.set("q", state.question.trim());
     if (state.drawn && state.drawn.length) {
       // e.g. 0u-6r-21u
@@ -278,12 +288,14 @@
     const spread = params.get("spread");
     const mode = params.get("mode");
     const rev = params.get("rev");
+    const rr = params.get("rr");
     const q = params.get("q");
     const c = params.get("c");
 
     if (spread && SPREADS[spread]) state.spread = spread;
     if (mode && ["general", "love", "career"].includes(mode)) state.mode = mode;
     if (rev != null) state.revRate = clampInt(rev, 0, 100, 50);
+    if (rr != null) state.randomRev = rr === "1";
     if (q != null) state.question = q;
 
     if (c) {
@@ -304,6 +316,7 @@
   }
 
   function doDraw() {
+    randomizeRevRateIfNeeded();
     const n = spreadSize(state.spread);
     const picked = pickUnique(TAROT_DECK, n);
     state.drawn = picked.map((c) => ({ id: c.id, reversed: rollReversed(state.revRate) }));
@@ -401,6 +414,13 @@
       syncUrl();
     });
 
+    elRandomRev.addEventListener("change", () => {
+      state.randomRev = !!elRandomRev.checked;
+      elRevRate.disabled = state.randomRev;
+      elRevRateText.textContent = state.randomRev ? "随机" : `${state.revRate}%`;
+      syncUrl();
+    });
+
     btnSpreadOne.addEventListener("click", () => setActiveSpread("one"));
     btnSpreadThree.addEventListener("click", () => setActiveSpread("three"));
     btnSpreadYesno.addEventListener("click", () => setActiveSpread("yesno"));
@@ -443,7 +463,9 @@
     elQuestion.value = state.question || "";
     elMode.value = state.mode;
     elRevRate.value = String(state.revRate);
-    elRevRateText.textContent = `${state.revRate}%`;
+    elRandomRev.checked = !!state.randomRev;
+    elRevRate.disabled = !!state.randomRev;
+    elRevRateText.textContent = state.randomRev ? "随机" : `${state.revRate}%`;
     setActiveSpread(state.spread);
 
     bind();

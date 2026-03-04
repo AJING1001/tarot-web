@@ -38,8 +38,14 @@
           </label>
 
           <label class="field">
-            <span class="label">逆位概率：<span id="rev-rate-text">50%</span></span>
-            <input id="input-rev-rate" type="range" min="0" max="100" value="50" />
+            <span class="label row-inline">
+              <span>逆位概率：<span id="rev-rate-text">随机</span></span>
+              <label class="switch">
+                <input id="toggle-random-rev" type="checkbox" checked />
+                <span>每次抽牌随机</span>
+              </label>
+            </span>
+            <input id="input-rev-rate" type="range" min="0" max="100" value="50" disabled />
           </label>
 
           <div class="field">
